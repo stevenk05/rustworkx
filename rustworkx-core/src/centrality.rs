@@ -386,7 +386,14 @@ where
                 graph.neighbors_directed(node, dir).count() as f64,
                 node_count - 1.0,
             ),
-            (false, _) => (graph.neighbors(node).count() as f64, node_count - 1.0),
+            (false, _) => {
+                // `neighbors` yields a self-loop once, but it adds two to the degree.
+                let self_loops = graph.neighbors(node).filter(|&n| n == node).count();
+                (
+                    (graph.neighbors(node).count() + self_loops) as f64,
+                    node_count - 1.0,
+                )
+            }
         };
         centrality[graph.to_index(node)] = degree / normalization;
     }
@@ -2098,6 +2105,18 @@ where
     }
 
     group_betweenness
+}
+
+#[cfg(test)]
+mod test_degree_centrality {
+    use crate::centrality::degree_centrality;
+    use crate::petgraph::graph::UnGraph;
+
+    #[test]
+    fn test_undirected_self_loop_counts_twice() {
+        let g = UnGraph::<(), ()>::from_edges([(0, 0), (0, 1), (1, 2)]);
+        assert_eq!(degree_centrality(&g, None), vec![1.5, 1.0, 0.5]);
+    }
 }
 
 #[cfg(test)]

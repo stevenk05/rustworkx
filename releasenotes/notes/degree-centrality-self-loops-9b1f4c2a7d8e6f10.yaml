@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    Fixed :func:`rustworkx.degree_centrality` on a :class:`~rustworkx.PyGraph`,
+    and ``rustworkx_core::centrality::degree_centrality`` on an undirected graph,
+    counting a self-loop once. A self-loop now adds two to a node's degree, as in
+    :meth:`~rustworkx.PyGraph.degree` and NetworkX.
